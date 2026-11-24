@@ -15,7 +15,8 @@
     "url": "git+https://github.com/bitfocus/companion-module-kramer-matrix.git"
   },
   "dependencies": {
-    "@companion-module/base": "~1.15.0"
+    "@companion-module/base": "~1.15.0",
+    "simple-eval": "^1.0.1"
   },
   "devDependencies": {
     "@companion-module/tools": "^2.9.0"
