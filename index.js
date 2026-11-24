@@ -1,6 +1,5 @@
 const {
   InstanceBase,
-  //Regex,
   UDPHelper,
   TCPHelper,
   runEntrypoint,
@@ -89,13 +88,13 @@ class KramerInstance extends InstanceBase {
     // If any of the values are '0' then attempt to auto-detect:
     let detectCapabilities = [];
     if ((this.config.inputCount == undefined || this.config.inputCount == '')) {
-      detectCapabilities.push(this.CAPS_VIDEO_INPUTS);
+      detectCapabilities.push(p2000.CAPS_VIDEO_INPUTS);
     }
     if ((this.config.outputCount == undefined || this.config.outputCount == '')) {
-      detectCapabilities.push(this.CAPS_VIDEO_OUTPUTS);
+      detectCapabilities.push(p2000.CAPS_VIDEO_OUTPUTS);
     }
     if ((this.config.setupsCount == undefined || this.config.setupsCount == '')) {
-      detectCapabilities.push(this.CAPS_SETUPS);
+      detectCapabilities.push(p2000.CAPS_SETUPS);
     }
 
     if (this.PromiseConnected !== null) {
