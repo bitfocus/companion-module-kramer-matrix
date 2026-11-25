@@ -27,7 +27,7 @@ class KramerInstance extends InstanceBase {
     ...variables,
     ...feedbacks,
     //...presets,
-                });
+    });
   }
 
   
@@ -63,6 +63,7 @@ class KramerInstance extends InstanceBase {
    */
   async configUpdated(config) {
     this.log('debug', 'Updating config');
+    this.log('debug', 'isConnected: ' + this.isConnected());
 
     // Reconnect to the matrix if the host IP, Kramer protocol or transport protocol changed
     if (
@@ -109,6 +110,7 @@ class KramerInstance extends InstanceBase {
 
 		// Get channels name and then build actions & variables
 		this.getAssignations();
+
 	  this.requestVideoStatus();
 		if (!this.config.disableAudio) {
       this.requestAudioStatus();
@@ -123,7 +125,10 @@ class KramerInstance extends InstanceBase {
           // 
           });
         } else {
+          // Initializes the internal matrix
           this.initRouting();
+
+          // Get channels name and then build actions & variables
           this.getAssignations();
         }
       }
