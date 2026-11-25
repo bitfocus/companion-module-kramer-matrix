@@ -182,7 +182,7 @@ module.exports = {
         ],
         callback: async (event) => {
           let cmd = self.makeCommand(
-            self.SWITCH_AUDIO,
+            p2000.SWITCH_AUDIO,
             event.options.input,
             event.options.output
           );
@@ -211,7 +211,7 @@ module.exports = {
         ],
         callback: async (event) => {
           let cmd = self.makeCommand(
-            self.SWITCH_VIDEO,
+            p2000.SWITCH_VIDEO,
             event.options.input,
             event.options.output
           );
@@ -240,7 +240,7 @@ module.exports = {
         callback: async (event, context) => {
 		  const input = simpleEval(await context.parseVariablesInString(event.options.input));
 		  const output = simpleEval(await context.parseVariablesInString(event.options.output));
-          let cmd = self.makeCommand(self.SWITCH_VIDEO, input, output);
+          let cmd = self.makeCommand(p2000.SWITCH_VIDEO, input, output);
 		  self.trySendMessage(cmd);
         },
       },
@@ -269,7 +269,7 @@ module.exports = {
 		  self.log('debug', 'routing input '+ event.options.inputB + ' to outputs ' + outputsList);
 		  outputsList.forEach((output) => {
             let cmd = self.makeCommand(
-              self.SWITCH_VIDEO,
+              p2000.SWITCH_VIDEO,
               event.options.inputB,
               output
             );
@@ -302,7 +302,7 @@ module.exports = {
 		  let outputsList = self.inputs[inputA]?.videoDestinations?.map((x) => x);
 		  self.log('debug', 'routing input '+ inputB + ' to outputs ' + outputsList);
 		  outputsList.forEach((output) => {
-            let cmd = self.makeCommand(self.SWITCH_VIDEO, inputB, output);
+            let cmd = self.makeCommand(p2000.SWITCH_VIDEO, inputB, output);
             self.trySendMessage(cmd);
 		  })
         },
@@ -334,7 +334,7 @@ module.exports = {
 		  const input = simpleEval(await context.parseVariablesInString(event.options.input));
 		  const output = simpleEval(await context.parseVariablesInString(event.options.output));
 
-          let cmd = self.makeCommand(self.SWITCH_AUDIO, input, output);
+          let cmd = self.makeCommand(p2000.SWITCH_AUDIO, input, output);
 		  self.trySendMessage(cmd);
         },
       },
@@ -351,7 +351,7 @@ module.exports = {
           },
         ],
         callback: async (event) => {
-          let cmd = self.makeCommand(self.RECALL_SETUP, event.options.setup, 0);
+          let cmd = self.makeCommand(p2000.RECALL_SETUP, event.options.setup, 0);
 		  self.trySendMessage(cmd);
         },
       },
@@ -415,7 +415,7 @@ module.exports = {
           },
         ],
         callback: async (event) => {
-          let cmd = self.makeCommand(self.FRONT_PANEL, event.options.status, 0);
+          let cmd = self.makeCommand(p2000.FRONT_PANEL, event.options.status, 0);
 		  self.trySendMessage(cmd);
         },
       },
@@ -442,14 +442,14 @@ module.exports = {
 		  switch (event.options.type) {
             case "0" : {
 			  if (self.selectedSource > 0) {
-		        let cmd = self.makeCommand(self.SWITCH_AUDIO, self.selectedSource, self.selectedDestination);
+		        let cmd = self.makeCommand(p2000.SWITCH_AUDIO, self.selectedSource, self.selectedDestination);
 		        self.selectedSource = "";
 		        self.trySendMessage(cmd);
 			  }
 			}
 			case self.SWITCH_VIDEO : {
 			  if (self.selectedSource > 0) {
-			    let cmd = self.makeCommand(self.SWITCH_VIDEO, self.selectedSource, self.selectedDestination);
+			    let cmd = self.makeCommand(p2000.SWITCH_VIDEO, self.selectedSource, self.selectedDestination);
 		        //self.selectedSource = "";
 		        //self.selectedDestination = "";
 		        self.trySendMessage(cmd);
@@ -458,7 +458,7 @@ module.exports = {
 			}
 			case self.SWITCH_AUDIO : {
 			  if (self.selectedSource > 0) {
-		        let cmd = self.makeCommand(self.SWITCH_AUDIO, self.selectedSource, self.selectedDestination);
+		        let cmd = self.makeCommand(p2000.SWITCH_AUDIO, self.selectedSource, self.selectedDestination);
 		        //self.selectedSource = "";
 		        //self.selectedDestination = "";
                 self.trySendMessage(cmd);
