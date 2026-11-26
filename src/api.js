@@ -16,7 +16,6 @@ module.exports = {
   selectedDestination: '',
 
 
-
   /**
    * Returns if the socket is connected.
    */
@@ -35,6 +34,7 @@ module.exports = {
     }
     return false;
   },
+
 
   /**
    * Cleanup when the module gets deleted.
@@ -75,11 +75,12 @@ module.exports = {
     }
   },
 
+
   /**
- * Handles a response from a Protocol 2000 matrix.
- *
- * @param data     The data received from the matrix (ArrayBuffer)
- */
+  * Handles a response from a Protocol 2000 matrix.
+  *
+  * @param data     The data received from the matrix (ArrayBuffer)
+  */
   async receivedData2000(data) {
     // The response to a command returns the first byte with the second most
     //  significant bit on. If we turn that second bit off, we can compare the
@@ -185,6 +186,7 @@ module.exports = {
     this.ackResponse();
   },
 
+
   /**
    * Handles a response from a Protocol 3000 matrix.
    *
@@ -197,13 +199,16 @@ module.exports = {
     // Response will look like: ~01@COMMAND PARAMETERS
     //var response = data.match(/^~\d+@([\w-]+)\s(.*)/);
     var response = data.match(/^~\d{1,2}@([\w-]+):?(?:\s+(.*))?$/);
-    this.log("debug", `response: ${response}`);
-    //this.log("debug", `response[1]: ${response[1]}`);
-    //this.log("debug", `response[2]: ${response[2]}`);
-    //this.log("debug", `response.length: ${response.length}`);
     if (response === null || response.length !== 3) {
       // Bad response. Log and abort.
       this.log("error", `Error parsing response: ${data}`);
+
+      // Not supported Kramer commands return "cmd not found".
+      // Other bad responses are left unacknowledged,
+      // the number of retries are limited by the config.maxAttempts
+      if (data === "cmd not found")
+        this.ackResponse();
+
       return;
     }
 
@@ -219,14 +224,9 @@ module.exports = {
       case "INFO-IO":
         // response[2] will look like: IN 11,OUT 9
         var io = response[2].match(/IN (\d+),OUT (\d+)/);
-        this.log("debug", `io[1]: ${io[1]}`);
-        this.log("debug", `io[2]: ${io[2]}`);
         if (io === null || io.length !== 3) {
           this.log("error", "Error parsing input/output response.");
         }
-
-        this.log("debug", `this.config.inputCount: ${this.config.inputCount}`);
-        this.log("debug", `this.config.outputCount: ${this.config.outputCount}`);
 
         if ((this.config.inputCount == undefined) || (this.config.inputCount == '')) {
           this.log("info", `Detected: ${io[1]} inputs.`);
@@ -252,17 +252,11 @@ module.exports = {
         break;
 
       case "ROUTE":
-        this.log("debug", `ROUTE: response[2]: ${response[2]}`);
-
         // response[2] will look like: "12,1,0" or "12,1,0 OK"
         output = response[2].match(/(?<=,)\d+(?=,)/);
 
         // Add adaptation for the numbering of inputs.
         input = this.inputAdjust(response[2].match(/(?<=,)\d+(?=[^,]*$)/));
-
-
-        this.log("debug", `output: ${output}`);
-        this.log("debug", `input: ${input}`);
 
         formerInput = this.outputs[output]?.videoSource;
         if (this.outputs[output] !== undefined) {
@@ -278,13 +272,9 @@ module.exports = {
         break;
 
       case "VID":
-        this.log("debug", `VID: response[2]: ${response[2]}`);
-
-        // response[2] will look like: 2>1
+        // response[2] will look like: "2>1"
         output = response[2].match(/(?<=>)\d+/);
         input = response[2].match(/\d+(?=>)/);
-        this.log("debug", `output: ${output}`);
-        this.log("debug", `input: ${input}`);
 
         formerInput = this.outputs[output]?.videoSource;
         if (this.outputs[output] !== undefined) {
@@ -312,7 +302,6 @@ module.exports = {
       this.initFeedbacks();
       this.saveConfig(this.config);
     }
-
 
     // Log any error message e.g. ~01@ROUTE ERR 003 is Parameter out of range
     //
@@ -373,6 +362,7 @@ module.exports = {
 
   },
 
+
   /**
      * Formats the command as per the Kramer 2000 protocol.
      *
@@ -384,11 +374,8 @@ module.exports = {
      */
 
   makeCommand(instruction, paramA, paramB, machine) {
-    this.log("debug", `makeCommand : ${instruction}, ${paramA}, ${paramB}, ${machine}`);
-
     switch (this.config.protocol) {
       case p2000.PROTOCOL_2000:
-        this.log("debug", `Creating a Protocol 2000 command`);
         return Buffer.from([
           parseInt(instruction, 10),
           p2000.MSB + parseInt(paramA || 0, 10),
@@ -397,7 +384,6 @@ module.exports = {
         ]);
 
       case p2000.PROTOCOL_3000:
-        this.log("debug", `Creating a Protocol 3000 command`);
         switch (instruction) {
           case p2000.DEFINE_MACHINE:
             switch (paramA) {
@@ -521,7 +507,9 @@ module.exports = {
 
           case p2000.DELETE_SETUP:
             this.log("info", "Deleting presets is not supported on Protocol 3000 matrices.");
-            return;
+            //return;
+            // Added dummy send to avoid that socket is blocked due to no msg sent. To be solved.
+            return '#INFO-PRST?\r';
 
           case p2000.RECALL_SETUP:
             return `#PRST-RCL ${paramA}\r`;
@@ -533,6 +521,7 @@ module.exports = {
         break;
     }
   },
+
 
   /**
    * Difference matrices use different command to issue a disconnect.
@@ -551,13 +540,12 @@ module.exports = {
     }
   },
 
+
   /**
    * Send a command to retrieve status of a specified video output
    * @param {any} output
    */
   requestVideoStatus(output) {
-    this.log('debug', 'requestVideoStatus : ' + output);
-
     // Check if PROTOCOL 2000 (currently not handled in 3000 implementation)
     // REMOVED THIS?
     if (this.config.protocol == p2000.PROTOCOL_3000)
@@ -574,13 +562,12 @@ module.exports = {
     }
   },
 
+
   /**
    * Send a command to retrieve status of a specified audio output
    * @param {any} output
    */
   requestAudioStatus(output) {
-    this.log('debug', 'requestAudioStatus : ' + output);
-
     // Only done for Protocol 2000 (is this correct?)
     if (this.config.protocol == p2000.PROTOCOL_3000)
       return;
@@ -597,6 +584,7 @@ module.exports = {
     }
   },
 
+
   /*
   * Load channels name from agn file (Kramer Taylormade)
   * based on module generic readfile
@@ -606,65 +594,76 @@ module.exports = {
     let count = 0;
     let path = this.config.assignations;
 
-    try {
-      if (!fs.existsSync(path)) {
-        throw new Error('File does not exist');
-      }
-      this.log('debug', 'Loading assignations from: ' + path);
+    // Only try to load assignation file if path is configured
+    if (path != undefined) {
 
-      const fileStream = fs.createReadStream(path, { encoding: 'latin1' });
-
-      const rl = readline.createInterface({
-        input: fileStream,
-        crlfDelay: Infinity
-      });
-
-      rl.on('line', (line) => {
-
-        let name = line.slice(0, 20);
-        if (name === '--------------------') {
-          flag = name;
-          return;
+      try {
+        if (!fs.existsSync(path)) {
+          throw new Error('File does not exist');
         }
-        switch (flag) {
-          case 'SOURCES             ':
-            input = this.inputs[++count];
-            if (input) {
-              input.label = name;
-            }
-            break;
+        this.log('debug', 'Loading assignations from: ' + path);
 
-          case 'DESTINATIONS        ':
-            output = this.outputs[++count];
-            if (output) {
-              output.label = name;
-            }
-            break;
+        const fileStream = fs.createReadStream(path, { encoding: 'latin1' });
 
-          case '--------------------':
+        const rl = readline.createInterface({
+          input: fileStream,
+          crlfDelay: Infinity
+        });
+
+        rl.on('line', (line) => {
+
+          let name = line.slice(0, 20);
+          if (name === '--------------------') {
             flag = name;
-            count = 0;
-            break;
-        }
-      })
+            return;
+          }
+          switch (flag) {
+            case 'SOURCES             ':
+              input = this.inputs[++count];
+              if (input) {
+                input.label = name;
+              }
+              break;
 
-      // on end or closing of file builds actions and variables
-      rl.on('close', () => {
+            case 'DESTINATIONS        ':
+              output = this.outputs[++count];
+              if (output) {
+                output.label = name;
+              }
+              break;
+
+            case '--------------------':
+              flag = name;
+              count = 0;
+              break;
+          }
+        })
+
+        // on end or closing of file builds actions and variables
+        rl.on('close', () => {
+          this.log('debug', 'Assignation file closed');
+          this.initActions();
+          this.initVariables();
+          this.initFeedbacks();
+          this.checkVariables('labels');
+        });
+
+      } catch (error) {
+        // on error, goes on building actions and variables with default names
+        this.log('debug', 'No assignation file loaded: ' + error);
         this.initActions();
         this.initVariables();
-        this.initFeedbacks();
         this.checkVariables('labels');
-      });
+        this.initFeedbacks();
+      };
 
-
-    } catch (error) {
-      // on error, goes on building actions and variables with default names
-      this.log('debug', 'No assignation file loaded: ' + error);
+    } else {
+      this.log('debug', 'No assignation file specified');
       this.initActions();
       this.initVariables();
       this.checkVariables('labels');
       this.initFeedbacks();
-    };
+    }
 
   },
 
@@ -728,23 +727,21 @@ module.exports = {
 
   },
 
+
   /**
   * Buffers message, then sends it if queue is free.
   */
   trySendMessage(cmd) {
-    this.log('debug', 'trySendMessage()');
-
     if (this.outBuffer.push(cmd) == 1) {
       this.sendMessage();
     }
   },
 
+
   /**
   *Acknowledges response from device, and send next queued message after timeout.
   */
   ackResponse() {
-    this.log('debug', 'ackResponse()');
-    this.log('debug', 'CLEAR timeoutId: ' + this.timeoutId);
     clearTimeout(this.timeoutId);
     this.outBuffer?.shift();
     setTimeout(() => {
@@ -753,15 +750,15 @@ module.exports = {
     }, this.config.messageTimeout)
   },
 
+
   /**
   * Timeout function to handle long waiting state 
   * if tries same message again or discards and send next message if max attempts is reached
   */
   lateResponse() {
-    this.log('debug', 'lateResponse()');
-    this.log('debug', 'CLEAR timeoutId: ' + this.timeoutId);
     clearTimeout(this.timeoutId);
     if (this.attempts < this.config.maxAttempts) {
+      this.log('error', 'Resend msg');
       this.sendMessage();
     } else {
       // logging
@@ -775,11 +772,11 @@ module.exports = {
 
           hexMes += mes[3].toString(16);
 
-          this.log('error', 'Error waiting for message: ' + hexMes);
+          this.log('error', 'Error waiting for msg: ' + hexMes);
           break;
 
         case p2000.PROTOCOL_3000:
-          this.log('error', 'Error waiting for message: ' + mes);
+          this.log('error', 'Error waiting for msg: ' + mes);
           break;
       }
 
@@ -794,11 +791,11 @@ module.exports = {
     }
   },
 
+
   /**
    *Sends next message from output buffer 
    */
   async sendMessage() {
-    this.log('debug', 'sendMessage()');
     let cmd = this.outBuffer[0];
     if (cmd) {
       try {
@@ -821,7 +818,6 @@ module.exports = {
             break;
         }
 
-        this.log('debug', 'CLEAR timeoutId: ' + this.timeoutId);
         clearTimeout(this.timeoutId);
         this.socket.send(cmd);
         this.timeoutId = setTimeout(() => {
@@ -829,27 +825,23 @@ module.exports = {
         },
           this.config.responseTimeout
         );
-        this.log('debug', 'SET timeoutId: ' + this.timeoutId);
       }
       catch (error) {
         this.log("error", `${error}`);
       }
-    } else {
-      this.log('debug', 'sendMessage No msg in output buffer');
     }
   },
+
 
   /**
   * Connect to the matrix over TCP or UDP.
   */
   async initConnection() {
-    this.log('debug', 'Connection pending');
     this.PromiseConnected = null;
     this.outBuffer = [];
     this.attempts = 0;
 
     if (this.socket !== undefined) {
-      this.log('debug', 'socket exists');
       await this.socket.destroy();
       delete this.socket;
     }
@@ -894,7 +886,6 @@ module.exports = {
           // Only log the error if the module isn't already in this state.
           // This is to prevent spamming the log during reconnect failures.
           this.updateStatus("connection_failure", err.message);
-          //this.log("error", 'Network error: ' + err.message);
           this.log("error", `Network error: ${err.message}`);
         }
         reject(err);

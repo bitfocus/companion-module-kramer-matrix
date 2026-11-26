@@ -21,16 +21,16 @@ class KramerInstance extends InstanceBase {
 
     // Assign the methods from the listed files to this class
     Object.assign(this, {
-    ...configFields,
-    ...api,
-    ...actions,
-    ...variables,
-    ...feedbacks,
-    //...presets,
+      ...configFields,
+      ...api,
+      ...actions,
+      ...variables,
+      ...feedbacks,
+      //...presets,
     });
   }
 
-  
+
   // A promise that's resolved when the socket connects to the matrix.
   PromiseConnected = null;
 
@@ -63,7 +63,6 @@ class KramerInstance extends InstanceBase {
    */
   async configUpdated(config) {
     this.log('debug', 'Updating config');
-    this.log('debug', 'isConnected: ' + this.isConnected());
 
     // Reconnect to the matrix if the host IP, Kramer protocol or transport protocol changed
     if (
@@ -103,36 +102,36 @@ class KramerInstance extends InstanceBase {
         if (detectCapabilities.length !== 0) {
           // Once connected, check the capabilities of the matrix if needed.
           this.detectCapabilities(detectCapabilities);
-		}
-
-		// Initializes the internal matrix
-    this.initRouting();
-
-		// Get channels name and then build actions & variables
-		this.getAssignations();
-
-	  this.requestVideoStatus();
-		if (!this.config.disableAudio) {
-      this.requestAudioStatus();
-		}
-  },() => { 
- //      this.initRouting();
- //	   this.getAssignations();
- //     }).catch((_) => {
- //         console.log('bizarre')
-          // Error while connecting. The error message is already logged, but Node requires
-          //  the rejected promise to be handled.
-          // 
-          });
-        } else {
-          // Initializes the internal matrix
-          this.initRouting();
-
-          // Get channels name and then build actions & variables
-          this.getAssignations();
         }
-      }
+
+        // Initializes the internal matrix
+        this.initRouting();
+
+        // Get channels name and then build actions & variables
+        this.getAssignations();
+
+        this.requestVideoStatus();
+        if (!this.config.disableAudio) {
+          this.requestAudioStatus();
+        }
+      }, () => {
+        //      this.initRouting();
+        //	   this.getAssignations();
+        //     }).catch((_) => {
+        //         console.log('bizarre')
+        // Error while connecting. The error message is already logged, but Node requires
+        //  the rejected promise to be handled.
+        // 
+      });
+    } else {
+      // Initializes the internal matrix
+      this.initRouting();
+
+      // Get channels name and then build actions & variables
+      this.getAssignations();
     }
+  }
+}
 
 
 runEntrypoint(KramerInstance, [upgradeScripts.configUpdate]);

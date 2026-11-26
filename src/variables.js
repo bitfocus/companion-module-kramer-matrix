@@ -81,6 +81,7 @@ module.exports = {
           this.checkVariables('routing', 'audio', destination);
         }
         break;
+
       case 'selection':
         variableValues['selectedSource'] = this.selectedSource;
         variableValues['selectedDestination'] = this.selectedDestination;
