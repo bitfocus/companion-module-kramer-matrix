@@ -103,12 +103,14 @@ class KramerInstance extends InstanceBase {
           // Once connected, check the capabilities of the matrix if needed.
           this.detectCapabilities(detectCapabilities);
         }
-
         // Initializes the internal matrix
         this.initRouting();
 
         // Get channels name and then build actions & variables
         this.getAssignations();
+
+        // Req additional matrix informaiton
+        this.reqMatrixInfoP2();
 
         this.requestVideoStatus();
         if (!this.config.disableAudio) {
@@ -129,6 +131,9 @@ class KramerInstance extends InstanceBase {
 
       // Get channels name and then build actions & variables
       this.getAssignations();
+
+      // Req additional matrix informaiton
+      this.reqMatrixInfoP2();
     }
   }
 }

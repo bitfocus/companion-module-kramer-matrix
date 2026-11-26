@@ -106,50 +106,20 @@ module.exports = {
         default: false,
       },
 
-      {
-        type: "textinput",
-        id: "assignations",
-        label: "Assignation file",
-        width: 12
-      },
-
-      {
-        type: "checkbox",
-        id: "timingSettings",
-        label: "Message timing Settings",
-        width: 5,
-        default: false,
-      },
-
-      {
-        type: "number",
-        id: "responseTimeout",
-        label: "Timeout waiting for response before next attempt",
-        isVisible: (options) => { return options.timingSettings; },
-        default: 35
-      },
-
-      {
-        type: "number",
-        id: "messageTimeout",
-        label: "Timeout for next message after receiving response",
-        isVisible: (options) => { return options.timingSettings; },
-        default: 0
-      },
-
-      {
-        type: "number",
-        id: "maxAttempts",
-        label: "Max attempts before error",
-        isVisible: (options) => { return options.timingSettings; },
-        default: 3
-      },
+			{
+				type: 'static-text',
+				id: 'hr1',
+				width: 12,
+				label: ' ',
+				value: '<hr />',
+        isVisible: (options) => { return (options.protocol == "3000"); },
+			},
 
       {
         type: "static-text",
         id: "info_customize",
         width: 12,
-        label: "Customize",
+        label: "Customize route command",
         value:
           "Different matrices may use different commands. Customize them here. Leave default if unsure.",
         isVisible: (options) => { return (options.protocol == "3000"); },
@@ -167,7 +137,7 @@ module.exports = {
         ],
         isVisible: (options) => { return (options.protocol == "3000"); },
       },
-
+      
       {
         type: "dropdown",
         id: "customizeDisconnect",
@@ -180,6 +150,72 @@ module.exports = {
         ],
         isVisible: (options) => { return (options.protocol == "3000"); },
       },
+
+			{
+				type: 'static-text',
+				id: 'hr2',
+				width: 12,
+				label: ' ',
+				value: '<hr />',
+        isVisible: (options) => { return (options.protocol == "2000"); },
+			},
+
+ 			{
+				type: 'static-text',
+				id: 'info_assignation',
+				width: 12,
+				label: 'Assignation file',
+				value: 'An assignation file is used to assign names for sources and destinations for a Kramer TailorMade.',
+        isVisible: (options) => { return (options.protocol == "2000"); },
+			},
+
+      {
+        type: "textinput",
+        id: "assignations",
+        isVisible: (options) => { return (options.protocol == "2000"); },
+        width: 12
+      },
+
+			{
+				type: 'static-text',
+				id: 'hr4',
+				width: 12,
+				label: ' ',
+				value: '<hr />',
+			},
+
+      {
+        type: "checkbox",
+        id: "timingSettings",
+        label: "Advanced message timing settings",
+        width: 12,
+        default: false,
+      },
+
+      {
+        type: "number",
+        id: "responseTimeout",
+        label: "Timeout waiting for response before next attempt (in ms)",
+        isVisible: (options) => { return options.timingSettings; },
+        default: 200
+      },
+
+      {
+        type: "number",
+        id: "messageTimeout",
+        label: "Timeout for next message after receiving response (in ms)",
+        isVisible: (options) => { return options.timingSettings; },
+        default: 200
+      },
+
+      {
+        type: "number",
+        id: "maxAttempts",
+        label: "Max attempts before error",
+        isVisible: (options) => { return options.timingSettings; },
+        default: 3
+      },
+
     ];
   },
 

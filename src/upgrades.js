@@ -52,12 +52,12 @@ module.exports = {
 
     // Timeout response
     if (typeof props.config.responseTimeout == "undefined") {
-      result.updatedConfig.responseTimeout = 35
+      result.updatedConfig.responseTimeout = 200
     }
 
     // Timeout message
     if (typeof props.config.messageTimeout == "undefined") {
-      result.updatedConfig.messageTimeout = 0
+      result.updatedConfig.messageTimeout = 200
     }
 
     // Number of attempts

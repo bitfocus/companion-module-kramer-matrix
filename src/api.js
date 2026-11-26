@@ -87,6 +87,9 @@ module.exports = {
     //  first byte of the response to the first byte of the command sent to see
     //  what the response is for.
 
+    // Decrement the counter now that it responded.
+    --this.capabilityWaitingResponsesCounter;
+
     let input = data[1] ^ p2000.MSB;
     let output = data[2] ^ p2000.MSB;
 
@@ -184,6 +187,15 @@ module.exports = {
       }
     }
     this.ackResponse();
+
+    if (this.capabilityWaitingResponsesCounter === 0) {
+      // Update the actions now that the new capabilities have been stored.
+      await this.initRouting();
+      this.initActions();
+      this.initVariables();
+      this.initFeedbacks();
+      this.saveConfig(this.config);
+    }
   },
 
 
@@ -217,7 +229,7 @@ module.exports = {
         let match = data.match(/[A-Z]+-[A-Z0-9]+/);
         this.matrixModel = match[0];
         if (match) {
-          this.log("debug", `Model: ${this.matrixModel}`);
+          this.log("info", `Model: ${this.matrixModel}`);
         }
         break;
 
@@ -290,7 +302,7 @@ module.exports = {
 
         break;
     }
-    // HERE or furhter down?
+    // Here or further down?
     this.ackResponse();
 
     // Save the config if all the requests responded.
@@ -588,6 +600,9 @@ module.exports = {
   /*
   * Load channels name from agn file (Kramer Taylormade)
   * based on module generic readfile
+  * 
+  * TailorMade only supports Protocol 2000 therefore hidden
+  * if Protocol 3000 is selected.
   */
   getAssignations() {
     let flag = '';
@@ -696,10 +711,10 @@ module.exports = {
 
 
   /**
-   * Request matrix information.
+   * Request matrix information, part 1.
    */
-  requestMatrixInformation() {
-    this.log('debug', 'Requesting Matrix information');
+  reqMatrixInfoP1() {
+    this.log('debug', 'Requesting Matrix information Part 1');
 
     switch (this.config.protocol) {
       case p2000.PROTOCOL_2000:
@@ -708,23 +723,39 @@ module.exports = {
 
       case p2000.PROTOCOL_3000:
         // Matrix information requested from a Protocol 3000 device:
-        // MODEL?
-        // VERSION?
-        // PROT-VER?
         // NB: Consecutive Kramer Protocol 3000 commands require 200 ms between commands.
 
         let cmd = "#MODEL?\r";
         this.trySendMessage(cmd);
 
-        //cmd = "#VERSION?\r";
-        //this.sendData(cmd);
+        break;
+    }
+  },
 
-        //cmd = "#PROT-VER?\r";
-        //this.sendData(cmd);
+
+  /**
+  * Request matrix information, part 2.
+  */
+  reqMatrixInfoP2() {
+    this.log('debug', 'Requesting Matrix information Part 2');
+
+    switch (this.config.protocol) {
+      case p2000.PROTOCOL_2000:
+        // No matrix information is currently requested from a Protocol 2000 device
+        break;
+
+      case p2000.PROTOCOL_3000:
+        let cmd = "#VERSION?\r";
+        this.trySendMessage(cmd);
+
+        cmd = "#PROT-VER?\r";
+        this.trySendMessage(cmd);
+
+        cmd = "#SN?\r";
+        this.trySendMessage(cmd);
 
         break;
     }
-
   },
 
 
@@ -854,7 +885,7 @@ module.exports = {
 
     this.updateStatus("connecting");
 
-    this.log("debug", `Host: ${this.config.host}, Kramer Protocol: ${this.config.protocol}, Transport Protocol: ${this.config.connectionProtocol}, Port: ${this.config.port}`);
+    this.log("info", `Host: ${this.config.host}, Kramer Protocol: ${this.config.protocol}, Transport Protocol: ${this.config.connectionProtocol}, Port: ${this.config.port}`);
 
     this.PromiseConnected = new Promise((resolve, reject) => {
       switch (this.config.connectionProtocol) {
@@ -872,7 +903,7 @@ module.exports = {
           this.log("debug", "Connected (UDP) - OK");
 
           // Request Matrix information when the UDP connection has been established.
-          this.requestMatrixInformation();
+          this.reqMatrixInfoP1();
           break;
 
         default:
@@ -898,7 +929,7 @@ module.exports = {
         resolve();
 
         // Request Matrix information when the TCP connection has been established.
-        this.requestMatrixInformation();
+        this.reqMatrixInfoP1();
       });
 
       if (this.config.connectionProtocol === p2000.CONNECT_UDP) {
