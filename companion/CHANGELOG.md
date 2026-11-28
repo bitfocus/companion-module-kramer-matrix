@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Split the code into several files for easier maintenance.
+- Moved upgrade functionality to the upgrade framework.
 - Re-arranged the config UI.
 
 ### Fixed
