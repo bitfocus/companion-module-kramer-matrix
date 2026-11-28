@@ -50,6 +50,7 @@ class KramerInstance extends InstanceBase {
     async init(config) {
         this.log('debug', 'Initialization');
         this.config = config;
+
         this.updateStatus("ok");
 
         await this.configUpdated(this.config);
@@ -107,15 +108,23 @@ class KramerInstance extends InstanceBase {
                 this.initRouting();
 
                 // Get channels name and then build actions & variables
-                this.getAssignations();
+                //this.getAssignations(); // TEMP
+                this.initActions();
+                this.initVariables();
+                this.initFeedbacks();
+
+                this.checkVariables('labels');
 
                 // Request additional matrix informaiton
                 this.reqMatrixInfoP2();
 
                 this.requestVideoStatus();
-                if (!this.config.disableAudio) {
-                    this.requestAudioStatus();
-                }
+
+                // Imported from pr/13 but not yet released. The functionality looks specific to 
+                // Kramer TailorMade matrix. If explicitly requested can it later be released.
+                // if (!this.config.disableAudio) {
+                //     this.requestAudioStatus();
+                // }
             }, () => {
                 //      this.initRouting();
                 //	   this.getAssignations();
@@ -130,13 +139,17 @@ class KramerInstance extends InstanceBase {
             this.initRouting();
 
             // Get channels name and then build actions & variables
-            this.getAssignations();
+            ///this.getAssignations(); // TEMP
+            this.initActions();
+            this.initVariables();
+            this.initFeedbacks();
+
+            this.checkVariables('labels');
 
             // Request additional matrix informaiton
             this.reqMatrixInfoP2();
         }
     }
 }
-
 
 runEntrypoint(KramerInstance, UpgradeScripts);

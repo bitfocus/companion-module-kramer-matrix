@@ -52,12 +52,12 @@ module.exports = {
 
 
     /**
-     * Detects the number of inputs/outputs of the matrix.
+     * Detects the number of inputs, output and presets of the matrix.
      *
      * @param detectCapabilities     An array of capabilities to detect from the matrix
      */
     detectCapabilities(detectCapabilities) {
-        this.log('debug', 'Detecting Capabilities : ' + detectCapabilities.length);
+        this.log('info', 'Detecting Capabilities: ' + detectCapabilities.length);
 
         // Reset the counter
         this.capabilityWaitingResponsesCounter = 0;
@@ -122,9 +122,7 @@ module.exports = {
 
 
             case p2000.ERROR:
-                // Log any error message
-                //
-                // Protocol 2000 Error messages
+                // Log any Protocol 2000 Error message
                 //
                 // 0 - Error
                 // 1 - Invalid Instruction
@@ -141,8 +139,9 @@ module.exports = {
                 //  if all the requests responded.
 
                 if (--this.capabilityWaitingResponsesCounter === 0) {
+                    this.log("info", "Detecting Capabilities done (error)");
                     // Update the actions now that the new capabilities have been stored.
-                    await this.initRouting();
+                    this.initRouting();
                     this.saveConfig(this.config);
                 }
                 break;
@@ -191,6 +190,7 @@ module.exports = {
         this.ackResponse();
 
         if (this.capabilityWaitingResponsesCounter === 0) {
+            this.log("info", "Detecting Capabilities done");
             // Update the actions now that the new capabilities have been stored.
             await this.initRouting();
             this.initActions();
@@ -209,6 +209,14 @@ module.exports = {
     async receivedData3000(data) {
         // Decrement the counter now that it responded.
         --this.capabilityWaitingResponsesCounter;
+
+        // Response to command handshake will look like: ~01@ OK
+        if (data === "~01@ OK") {
+            this.log("info", `Protocol handshake received.`);
+            this.ackResponse();
+
+            return;
+        }
 
         // Response will look like: ~01@COMMAND PARAMETERS
         //var response = data.match(/^~\d+@([\w-]+)\s(.*)/);
@@ -309,17 +317,18 @@ module.exports = {
 
         // Save the config if all the requests responded.
         if (this.capabilityWaitingResponsesCounter === 0) {
+            this.log("info", "Detecting Capabilities done");
             // Update the actions now that the new capabilities have been stored.
-            await this.initRouting();
+            this.initRouting();
             this.initActions();
             this.initVariables();
             this.initFeedbacks();
             this.saveConfig(this.config);
         }
 
-        // Log any error message e.g. ~01@ROUTE ERR 003 is Parameter out of range
-        //
-        // Protocol 3000 Error messages
+        // Log any Protocol 3000 Error messages
+        // 
+        // e.g. ~01@ROUTE ERR 003 is Parameter out of range
         //
         // P3K_NO_ERROR 	0 	No error 
         // ERR_PROTOCOL_SYNTAX 	1 	Protocol syntax 
@@ -362,7 +371,7 @@ module.exports = {
      * Adjust the input numbers to start at 1 (one).
      *
      * @param input          The matrix specific input number
-     * @returns              Returns the adjust input number
+     * @returns              Returns the adjusted input number
      */
     inputAdjust(matrix_input) {
         switch (this.matrixModel) {
@@ -371,9 +380,10 @@ module.exports = {
             case "VP-444":
             case "VP-428H2":
                 return ++matrix_input;
-                break;
-        }
+            default:
+                return matrix_input;
 
+        }
     },
 
 
@@ -426,11 +436,27 @@ module.exports = {
 
                         switch (this.config.customizeRoute) {
                             case p2000.ROUTE_ROUTE:
-                                return `#ROUTE 1,${paramB},${paramA}\r`;
+                                let paramLayer = 1; // Default routing layer in Protocol 3000
+                                switch (this.matrixModel) {
+                                    case "VP-440":
+                                    case "VP-444":
+                                    case "VP-428H2":
+                                        paramLayer = 12; // Routing layer 12 is used for Video + Audio.
+                                        paramA--; // Input numbering starts on 0 (zero)
+                                        break;
+
+                                    case "VP-440H2": //
+                                        paramA--; // Input numbering starts on 0 (zero)
+                                        break;
+
+                                    default:
+                                        break;
+                                }
+                                return `#ROUTE ${paramLayer},${paramB},${paramA}\r`;
 
                             default:
                                 this.log("info", "Audio can only be switched using the #ROUTE command.");
-                                return null;
+                                return `#\r`; // Return protocol handshake to avoid dead lock. Can be improved.
                         }
                         break;
 
@@ -449,7 +475,6 @@ module.exports = {
 
                         switch (this.config.customizeRoute) {
                             case p2000.ROUTE_ROUTE:
-                                let paramLayer = 1; // Default routing layer in Protocol 3000
                                 //
                                 // VP-440
                                 // #ROUTE P1,P2,P3<CR>
@@ -487,6 +512,8 @@ module.exports = {
                                 // dest - 1 (HDMI OUT)
                                 // src - input number: 0 (HDMI IN 1), 1 (HDMI IN 2), 2 (HDMI IN 3), 3 (HDBT IN), 4 (PC IN)
 
+                                let paramLayer = 1; // Default routing layer in Protocol 3000
+
                                 switch (this.matrixModel) {
                                     case "VP-440":
                                     case "VP-444":
@@ -514,16 +541,13 @@ module.exports = {
                                 return `#VID ${paramA}>${paramB}\r`;
 
                         }
-                        break;
 
                     case p2000.STORE_SETUP:
                         return `#PRST-STO ${paramA}\r`;
 
                     case p2000.DELETE_SETUP:
                         this.log("info", "Deleting presets is not supported on Protocol 3000 matrices.");
-                        //return;
-                        // Added dummy send to avoid that socket is blocked due to no msg sent. To be solved.
-                        return '#INFO-PRST?\r';
+                        return `#\r`; // Return protocol handshake to avoid dead lock. Can be improved.
 
                     case p2000.RECALL_SETUP:
                         return `#PRST-RCL ${paramA}\r`;
@@ -603,7 +627,7 @@ module.exports = {
     * Load channels name from agn file (Kramer Taylormade)
     * based on module generic readfile
     * 
-    * TailorMade only supports Protocol 2000 therefore hidden
+    * TailorMade uses Protocol 2000 therefore hidden
     * if Protocol 3000 is selected.
     */
     getAssignations() {
@@ -659,27 +683,27 @@ module.exports = {
                 // on end or closing of file builds actions and variables
                 rl.on('close', () => {
                     this.log('debug', 'Assignation file closed');
-                    this.initActions();
-                    this.initVariables();
-                    this.initFeedbacks();
-                    this.checkVariables('labels');
+                    // this.initActions();
+                    // this.initVariables();
+                    // this.initFeedbacks();
+                    // this.checkVariables('labels');
                 });
 
             } catch (error) {
                 // on error, goes on building actions and variables with default names
                 this.log('debug', 'No assignation file loaded: ' + error);
-                this.initActions();
-                this.initVariables();
-                this.checkVariables('labels');
-                this.initFeedbacks();
+                // this.initActions();
+                // this.initVariables();
+                // this.checkVariables('labels');
+                // this.initFeedbacks();
             };
 
         } else {
             this.log('debug', 'No assignation file specified');
-            this.initActions();
-            this.initVariables();
-            this.checkVariables('labels');
-            this.initFeedbacks();
+            // this.initActions();
+            // this.initVariables();
+            // this.checkVariables('labels');
+            // this.initFeedbacks();
         }
 
     },
@@ -795,6 +819,7 @@ module.exports = {
     lateResponse() {
         clearTimeout(this.timeoutId);
         if (this.attempts < this.config.maxAttempts) {
+            // Resend messes up the capability detection.
             this.log('error', 'Resend msg');
             this.sendMessage();
         } else {
@@ -819,6 +844,7 @@ module.exports = {
 
             // discard capability detection to avoid blocking
             if (--this.capabilityWaitingResponsesCounter === 0) {
+                this.log("info", "Detecting Capabilities done (error)");
                 // Update the actions now that the new capabilities have been stored.
                 this.initRouting();
                 this.saveConfig(this.config);

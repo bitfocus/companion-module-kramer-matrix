@@ -67,31 +67,3 @@ Deletes a stored preset (_not supported on Protocol 3000 matrices_).
 ### Front Panel
 
 Allows you to lock or unlock the matrix's front panel. A locked front panel doesn't stop Companion from controlling the matrix.
-
-### Select Output / Select Output (Dynamic)
-
-Select output to switch in Source -> Destination / Take mode.
-
-### Select Input / Select Input (Dynamic)
-
-Select input to switch in Source -> Destination / Take mode.
-
-### Take
-
-Route selected input to selected output.
-
-### Clear
-
-Unselect source and destination.
-
-### Request Audio / Request Audio (Dynamic)
-
-Request audio source routed to specified destination and populate internal variables. Output 0 requests all destinations.
-
-### Request Video / Request Video (Dynamic)
-
-Request video source routed to specified destinationnd populate internal variables. Output 0 requests all destinations.
-
-### Replace video input A by video input B
-
-Route video input B to all outputs previously receiving video input A.

@@ -28,7 +28,7 @@ module.exports = {
                 type: "textinput",
                 id: "host",
                 label: "Target IP",
-                width: 4,
+                width: 6,
                 regex: Regex.IP,
             },
 
@@ -37,7 +37,7 @@ module.exports = {
                 id: "protocol",
                 label: "Protocol",
                 default: p2000.PROTOCOL_3000,
-                width: 4,
+                width: 6,
                 choices: [
                     { id: p2000.PROTOCOL_2000, label: "Protocol 2000" },
                     { id: p2000.PROTOCOL_3000, label: "Protocol 3000" },
@@ -49,7 +49,7 @@ module.exports = {
                 id: "connectionProtocol",
                 label: "TCP/UDP",
                 default: p2000.CONNECT_TCP,
-                width: 3,
+                width: 4,
                 choices: [
                     { id: p2000.CONNECT_TCP, label: "TCP" },
                     { id: p2000.CONNECT_UDP, label: "UDP" },
@@ -61,7 +61,7 @@ module.exports = {
                 id: "port",
                 label: "Port number",
                 default: "5000",
-                width: 3,
+                width: 4,
                 regex: Regex.PORT
             },
 
@@ -70,7 +70,7 @@ module.exports = {
                 id: "info",
                 width: 12,
                 label: "Counts",
-                value: "Set the number of inputs, outputs, and presets the matrix supports."
+                value: "Set the number of inputs, outputs, and presets the matrix supports. Leave a field blank to auto-detect their values."
             },
 
             {
@@ -78,7 +78,7 @@ module.exports = {
                 id: "inputCount",
                 label: "Input count",
                 default: '0',
-                width: 3,
+                width: 4,
                 regex: "/^\\d*$/",
             },
 
@@ -87,7 +87,7 @@ module.exports = {
                 id: "outputCount",
                 label: "Output count",
                 default: '0',
-                width: 3,
+                width: 4,
                 regex: "/^\\d*$/",
             },
 
@@ -96,17 +96,19 @@ module.exports = {
                 id: "setupsCount",
                 label: "Preset count",
                 default: '0',
-                width: 3,
+                width: 4,
                 regex: "/^\\d*$/",
             },
 
-            {
-                type: "checkbox",
-                id: "disableAudio",
-                label: "Disable Audio",
-                width: 3,
-                default: false,
-            },
+            // Imported from pr/13 but not yet released. The functionality looks specific to 
+            // Kramer TailorMade matrix. If explicitly requested can it later be released.
+            // {
+            //     type: "checkbox",
+            //     id: "disableAudio",
+            //     label: "Disable Audio",
+            //     width: 3,
+            //     default: false,
+            // },
 
             {
                 type: 'static-text',
@@ -132,7 +134,7 @@ module.exports = {
                 id: "customizeRoute",
                 label: "Route command",
                 default: p2000.ROUTE_VID,
-                width: 4,
+                width: 5,
                 choices: [
                     { id: p2000.ROUTE_ROUTE, label: "#ROUTE" },
                     { id: p2000.ROUTE_VID, label: "#VID" },
@@ -145,7 +147,7 @@ module.exports = {
                 id: "customizeDisconnect",
                 label: "Disconnect parameter",
                 default: p2000.DISCONNECT_0,
-                width: 5,
+                width: 7,
                 choices: [
                     { id: p2000.DISCONNECT_0, label: "0 (most common)" },
                     { id: p2000.DISCONNECT_INP1, label: "Number of inputs +1" },
@@ -153,30 +155,32 @@ module.exports = {
                 isVisible: (options) => { return (options.protocol == "3000"); },
             },
 
-            {
-                type: 'static-text',
-                id: 'hr2',
-                width: 12,
-                label: ' ',
-                value: '<hr />',
-                isVisible: (options) => { return (options.protocol == "2000"); },
-            },
+            // Imported from pr/13 but not yet released. The functionality looks specific to 
+            // Kramer TailorMade matrix. If explicitly requested can it later be released.
+            // {
+            //     type: 'static-text',
+            //     id: 'hr2',
+            //     width: 12,
+            //     label: ' ',
+            //     value: '<hr />',
+            //     isVisible: (options) => { return (options.protocol == "2000"); },
+            // },
 
-            {
-                type: 'static-text',
-                id: 'info_assignation',
-                width: 12,
-                label: 'Assignation file',
-                value: 'An assignation file is used to assign names for sources and destinations for a Kramer TailorMade.',
-                isVisible: (options) => { return (options.protocol == "2000"); },
-            },
+            // {
+            //     type: 'static-text',
+            //     id: 'info_assignation',
+            //     width: 12,
+            //     label: 'Assignation file',
+            //     value: 'An assignation file is used to assign names for sources and destinations for a Kramer TailorMade.',
+            //     isVisible: (options) => { return (options.protocol == "2000"); },
+            // },
 
-            {
-                type: "textinput",
-                id: "assignations",
-                isVisible: (options) => { return (options.protocol == "2000"); },
-                width: 12
-            },
+            // {
+            //     type: "textinput",
+            //     id: "assignations",
+            //     isVisible: (options) => { return (options.protocol == "2000"); },
+            //     width: 12
+            // },
 
             {
                 type: 'static-text',
@@ -199,7 +203,7 @@ module.exports = {
                 id: "responseTimeout",
                 label: "Timeout waiting for response before next attempt (in ms)",
                 isVisible: (options) => { return options.timingSettings; },
-                default: 300
+                default: 400
             },
 
             {

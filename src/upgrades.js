@@ -24,58 +24,66 @@ module.exports = [
             updatedActions: [],
             updatedFeedbacks: [],
         }
-        console.log('Running pre 2.2.0 -> 2.2.0 Upgrade.')
 
-        // // set connection protocol
-        // if (typeof props.config.connectionProtocol == 'undefined') {
-        //     result.updatedConfig.connectionProtocol = p2000.CONNECT_TCP
-        // }
+        // Check if upgrade of config is necessary
+        if (props.config === null) {
+            // Why does this happen?
+            console.log('Running pre 2.2.0 -> 2.2.0 Upgrade, nothing to upgrade')
+            return result
 
-        // // Customize route command
-        // if (typeof props.config.customizeRoute == 'undefined') {
-        //     result.updatedConfig.customizeRoute = p2000.ROUTE_VID
-        // }
+        } else {
+            console.log('Running pre 2.2.0 -> 2.2.0 Upgrade');
 
-        // // Customize disconnect command
-        // if (typeof props.config.customizeDisconnect == 'undefined') {
-        //     result.updatedConfig.customizeDisconnect = p2000.DISCONNECT_0
-        // }
-
-        // set port
-        //if (!props.config.port) {
-            if (props.config.connectionProtocol == p2000.CONNECT_TCP) {
-                result.updatedConfig.port = 5000
-            } else if (props.config.connectionProtocol == p2000.CONNECT_UDP) {
-                result.updatedConfig.port = 50000
+            // Changes in v1.2.0
+            // set connection protocol
+            if (typeof props.config.connectionProtocol == 'undefined') {
+                result.updatedConfig.connectionProtocol = p2000.CONNECT_TCP
             }
-        //}
 
-        // disable audio
-        //if (typeof props.config.disableAudio == "undefined") {
-            result.updatedConfig.disableAudio = false
-        //}
+            // Customize route command
+            if (typeof props.config.customizeRoute == 'undefined') {
+                result.updatedConfig.customizeRoute = p2000.ROUTE_VID
+            }
 
-        // Advanced network settings
-        //if (typeof props.config.timingSettings == "undefined") {
-            result.updatedConfig.timingSettings = false
-        //}
+            // Customize disconnect command
+            if (typeof props.config.customizeDisconnect == 'undefined') {
+                result.updatedConfig.customizeDisconnect = p2000.DISCONNECT_0
+            }
 
-        // Timeout response
-        //if (typeof props.config.responseTimeout == "undefined") {
-            result.updatedConfig.responseTimeout = 300
-        //}
+            // Changes in v2.2.0
+            // set port
+            if (!props.config.port) {
+                if (props.config.connectionProtocol == p2000.CONNECT_TCP) {
+                    result.updatedConfig.port = 5000
+                } else if (props.config.connectionProtocol == p2000.CONNECT_UDP) {
+                    result.updatedConfig.port = 50000
+                }
+            }
 
-        // Timeout message
-        //if (typeof props.config.messageTimeout == "undefined") {
-            result.updatedConfig.messageTimeout = 50
-        //}
+            // Imported from pr/13 but not yet released. The functionality looks specific to 
+            // Kramer TailorMade matrix. If explicitly requested can it later be released. (but in a later upgrade action...)
+            // disable audio
+            // if (typeof props.config.disableAudio == "undefined") {
+            //     result.updatedConfig.disableAudio = false
+            // }
 
-        // Number of attempts
-        //if (typeof props.config.maxAttempts == "undefined") {
-            result.updatedConfig.maxAttempts = 3
-        //}
+            // Timeout response
+            if (typeof props.config.responseTimeout == "undefined") {
+                result.updatedConfig.responseTimeout = 400
+            }
 
-        return result
+            // Timeout message
+            if (typeof props.config.messageTimeout == "undefined") {
+                result.updatedConfig.messageTimeout = 50
+            }
+
+            // Number of attempts
+            if (typeof props.config.maxAttempts == "undefined") {
+                result.updatedConfig.maxAttempts = 3
+            }
+
+            return result
+        }
     },
 
     // more will be added here later
