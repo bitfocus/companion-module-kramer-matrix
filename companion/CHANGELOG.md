@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added support for feedbacks.
 - Added support for advanced message timing settings:
   - Timeout waiting for response before next attempt (in ms) (default 300 ms)
-  - Timeout for next message after receiing response (in ms) (default 50 ms)
+  - Timeout for next message after receiving response (in ms) (default 50 ms)
   - Max attempts before error (default 3)
 - Added support, from old pr/13, for Kramer TailorMade an old Protocol 2000 matrix. Currently disabled, need to be tested on real hardware. The new TailorMode specific actions are hidden: `Select Output` / `Select Output (Dynamic)`, `Select Input` / `Select Input (Dynamic)`, `Take`, `Clear`, `Request Audio` / `Request Audio (Dynamic)`, `Request Video` / `Request Video (Dynamic)` and `Replace video input A by video input B`.
 
