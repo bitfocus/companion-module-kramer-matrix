@@ -546,7 +546,7 @@ class KramerInstance extends InstanceBase {
   isConnected() {
     switch (this.config.connectionProtocol) {
       case this.CONNECT_TCP:
-        return this.socket.isConnected();
+        return this.socket?.isConnected ?? false;
 
       case this.CONNECT_UDP:
         return true;
